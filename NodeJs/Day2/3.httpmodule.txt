@@ -1,0 +1,23 @@
+http => hyper text transfer protocol
+protocol=> set of instruction
+
+it is use to build connection b/w client <-> server
+
+there are 5 communcaiton (crud)
+GET
+POST
+PUT
+PATCH
+DELETE
+
+
+whenever client and server connect to each other every time it perform in three stage's
+1. signal 
+2. Acknowledgement 
+3. request(through client) <-> response(through server)  == this one cycle is called transection
+it is one dis-advantage a transection is one which having current data not previous one every time it delete previous one and create new one
+
+
+bench marking => it is use for testing how number user will be one website at a time
+1. open cmd
+2. npx autocannon pasteurl

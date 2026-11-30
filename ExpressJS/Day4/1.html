@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>Welcome to Cors Error</h1>
+    <h3>cors is an external middleware which help backend server to connect with fronted</h3>
+    <h2 id="head">Get Message Here</h2>
+</body>
+<script>
+    fetch("http://localhost:8080/cors")
+        .then((res) => res.text())
+        .then((data) => {
+            console.log()
+            const ele = document.querySelector("#head")
+            ele.innerText = data;
+        })
+        .catch((err) => console.log(err))
+</script>
+
+</html>

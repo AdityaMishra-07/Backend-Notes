@@ -1,0 +1,12 @@
+before websocket
+short polling => timer fir evrery 5min
+long polling => we not write res.end() we use it only when change occur
+
+websocket is protocol used for real time communication example :- chat app
+=> web socket is a communication protocol that build real time bydirectiol communication b/w client and server 
+   unlike http where we have to make new request every time for building a tranction in websocket we build real time 
+   bydirectinol LONG-LIVED connection b/w client and server
+=> in web socket there is only one time request- response sycle formed (ek ba)
+=> here we use event based communication in websocket
+   
+

@@ -1,0 +1,18 @@
+middleware(middle)(ware => set of instrusction)
+it is a function that sits between request and response cycle
+request(client) < --(middleware) --> response(server)
+its logic write inside the server
+it is use to filter out the unneccesry request by client
+it also filter out response(it is suggest like a gurd it check rquest enter and out from server)
+
+type of middleware
+1. Core / inbulid
+ex express.JSON(), express.Router()
+
+2. Internal / user defined
+ex.Time Logger, Route Logger, Watchman
+
+3. External / community
+ex.cors, multer
+
+(if we want to acces)pahachan => app.use(name);

@@ -1,0 +1,14 @@
+Mongonose 
+it is ODM (Object data Modelling)         that is use to make a connection b/w mongo Db and servers
+it is use for validtation purpose (define type of data that can be store)(use to create a shecma)
+
+Blueprint(Raw / structure (schemea))   ---->   model(collection name => it is just a constructor function) ----> product(document )
+                         
+
+
+Connecting Database through Mongonose
+npm init -y
+npm install mongoose
+
+
+

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive To-Do List</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(45deg, #0f172a, #6d28d9, #b91c1c);
+            background-size: 600% 600%;
+            animation: gradientBG 15s ease infinite;
+            color: #e5e7eb;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            25% {
+                background-position: 50% 100%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            75% {
+                background-position: 50% 0%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @keyframes addTaskAnim {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes dustVanish {
+            0% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+                filter: blur(0px);
+            }
+
+            25% {
+                transform: scale(0.95) rotate(5deg);
+                filter: blur(2px);
+            }
+
+            50% {
+                transform: scale(0.85) rotate(15deg);
+                filter: blur(4px);
+                opacity: 0.7;
+            }
+
+            75% {
+                transform: scale(0.7) rotate(30deg);
+                filter: blur(6px);
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: scale(0) rotate(45deg);
+                filter: blur(8px);
+                opacity: 0;
+            }
+        }
+
+        /* Task row hover */
+        li:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Task text */
+        .task-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .task-text.expanded {
+            white-space: normal;
+            word-wrap: break-word;
+        }
+
+        #todo-list {
+            overflow-y: auto;
+            max-height: calc(6 * 72px);
+        }
+
+        #todo-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #todo-list::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+
+        #todo-list::-webkit-scrollbar-thumb {
+            background: #6366f1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div
+        class="backdrop-blur-md bg-gray-900/80 rounded-3xl shadow-2xl p-6 sm:p-8 md:p-10 w-full max-w-3xl flex flex-col">
+
+        <h1
+            class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-center mb-4 sm:mb-6 md:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-500 animate-pulse">
+            Dust Vanish To-Do List
+        </h1>
+
+        <div class="flex flex-col sm:flex-row mb-3">
+            <input id="todo-input" type="text" placeholder="Add a new task..."
+                class="flex-1 px-4 sm:px-6 py-3 sm:py-4 rounded-l-2xl border-none text-lg sm:text-xl md:text-xl text-gray-900 focus:outline-none focus:ring-4 focus:ring-purple-500 bg-gray-100 placeholder-gray-500 shadow-inner mb-2 sm:mb-0">
+            <button id="add-btn"
+                class="bg-gradient-to-r from-purple-600 to-pink-500 text-white px-6 py-3 sm:py-4 rounded-r-2xl text-lg sm:text-xl md:text-xl hover:scale-105 transition-transform font-semibold shadow-lg">
+                Add
+            </button>
+        </div>
+
+        <div class="text-gray-300 text-sm sm:text-base md:text-lg mb-4 text-right">
+            Total Tasks: <span id="task-count">0</span> | Completed: <span id="completed-count">0</span>
+        </div>
+
+        <ul id="todo-list" class="space-y-3 sm:space-y-4"></ul>
+
+    </div>
+
+    <script>
+        const input = document.getElementById('todo-input');
+        const addBtn = document.getElementById('add-btn');
+        const todoList = document.getElementById('todo-list');
+        const taskCount = document.getElementById('task-count');
+        const completedCount = document.getElementById('completed-count');
+
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+        function updateNumbers() {
+            const items = todoList.querySelectorAll('li span.task-num');
+            items.forEach((span, index) => span.textContent = (index + 1) + ".");
+            taskCount.textContent = items.length;
+            const completedItems = todoList.querySelectorAll('li .task-done.checked');
+            completedCount.textContent = completedItems.length;
+        }
+
+        // Collapse all tasks
+        function collapseAllTasks() {
+            const allText = document.querySelectorAll('.task-text.expanded');
+            allText.forEach(t => t.classList.remove('expanded'));
+        }
+
+        // Create task element
+        function createTaskElement(taskText, completed = false) {
+            const li = document.createElement('li');
+            li.className = "flex items-center justify-between bg-gray-800 px-4 sm:px-6 py-4 rounded-2xl shadow-md text-lg animate-addTaskAnim";
+            li.style.animation = "addTaskAnim 0.4s ease forwards";
+
+            const numSpan = document.createElement('span');
+            numSpan.className = "task-num w-6 text-right mr-3 flex-shrink-0 font-semibold";
+
+            const taskSpan = document.createElement('span');
+            taskSpan.textContent = taskText;
+            taskSpan.className = "flex-1 mx-2 sm:mx-4 task-text";
+            if (completed) taskSpan.classList.add('line-through');
+
+            taskSpan.addEventListener('click', () => {
+                if (!taskSpan.classList.contains('expanded')) collapseAllTasks();
+                taskSpan.classList.toggle('expanded');
+            });
+
+            const dateSpan = document.createElement('span');
+            dateSpan.textContent = new Date().toLocaleTimeString();
+            dateSpan.className = "text-gray-400 text-xs sm:text-sm md:text-sm mx-2 sm:mx-4 flex-shrink-0 whitespace-nowrap";
+
+            const checkIcon = document.createElement('span');
+            checkIcon.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 sm:h-8 sm:w-8 cursor-pointer text-gray-400 transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+    </svg>`;
+            checkIcon.className += " task-done";
+            if (completed) { checkIcon.classList.add('checked'); checkIcon.querySelector('svg').classList.add('text-green-400'); }
+
+            checkIcon.addEventListener('mouseenter', () => {
+                if (!taskSpan.classList.contains('line-through')) checkIcon.querySelector('svg').classList.add('text-green-400');
+            });
+            checkIcon.addEventListener('mouseleave', () => {
+                if (!taskSpan.classList.contains('line-through')) checkIcon.querySelector('svg').classList.remove('text-green-400');
+            });
+            checkIcon.addEventListener('click', () => {
+                taskSpan.classList.toggle('line-through');
+                checkIcon.classList.toggle('checked');
+                const svg = checkIcon.querySelector('svg');
+                if (taskSpan.classList.contains('line-through')) { svg.classList.remove('text-gray-400'); svg.classList.add('text-green-400'); }
+                else { svg.classList.remove('text-green-400'); svg.classList.add('text-gray-400'); }
+
+                const index = Array.from(todoList.children).indexOf(li);
+                tasks[index].completed = taskSpan.classList.contains('line-through');
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                updateNumbers();
+            });
+
+            const delBtn = document.createElement('span');
+            delBtn.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 sm:h-8 sm:w-8 cursor-pointer text-red-500 hover:text-red-700 transition-transform hover:scale-125 ml-2 sm:ml-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-1 12a2 2 0 01-2 2H8a2 2 0 01-2-2L5 7m5-4h4m-4 0a2 2 0 00-2 2h8a2 2 0 00-2-2z"/>
+    </svg>`;
+            delBtn.addEventListener('click', () => {
+                li.style.animation = "dustVanish 0.8s ease forwards";
+                setTimeout(() => {
+                    const index = Array.from(todoList.children).indexOf(li);
+                    tasks.splice(index, 1);
+                    localStorage.setItem('tasks', JSON.stringify(tasks));
+                    li.remove(); updateNumbers();
+                }, 800);
+            });
+
+            li.appendChild(numSpan);
+            li.appendChild(taskSpan);
+            li.appendChild(dateSpan);
+            li.appendChild(checkIcon);
+            li.appendChild(delBtn);
+            todoList.appendChild(li);
+            updateNumbers();
+        }
+
+        // Add new task
+        function addTask() {
+            const text = input.value.trim();
+            if (!text) return;
+            tasks.push({ text, completed: false });
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            createTaskElement(text, false);
+            input.value = ''; input.focus();
+        }
+
+        addBtn.addEventListener('click', addTask);
+        input.addEventListener('keypress', e => { if (e.key === 'Enter') addTask(); });
+
+        // Load tasks
+        tasks.forEach(t => createTaskElement(t.text, t.completed));
+    </script>
+</body>
+
+</html>

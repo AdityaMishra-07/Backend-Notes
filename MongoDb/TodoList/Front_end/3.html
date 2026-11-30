@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager - Complete App</title>
+
+    <style>
+        /* --- 1. GLOBAL RESET AND TYPOGRAPHY --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #1a4f78;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            padding-top: 10px;
+        }
+
+        h2 {
+            color: #4a6c8e;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+
+        /* --- 2. CONTAINER AND BUTTON STYLING --- */
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Base Button Style with Gradient */
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        #logout-btn {
+            background: #e74c3c;
+            margin-left: 20px;
+        }
+
+        #delete-completed-btn {
+            background: #95a5a6;
+        }
+
+
+        /* --- 3. TASK HEADER AND CONTROLS --- */
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .controls input,
+        .controls select {
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+
+        /* --- 4. MODAL STYLING --- */
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            border: 1px solid #e0e0e0;
+            width: 90%;
+            max-width: 600px;
+            animation: scaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            position: relative;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.8em;
+            color: #aaa;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            transition: color 0.2s;
+            position: absolute;
+            top: 15px;
+            right: 20px;
+        }
+
+        .close-btn:hover {
+            color: #666;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.8em;
+            color: #1a4f78;
+        }
+
+        /* Enforce stacking for modal forms */
+        .modal-content input,
+        .modal-content textarea,
+        .modal-content button[type="submit"] {
+            margin-top: 10px;
+            /* Reduced margin to 10px for vertical flow */
+            width: 100%;
+            /* Ensure full width */
+        }
+
+        .modal-content textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+
+        /* --- 5. TASK LIST STYLING (CARDS) --- */
+
+        #task-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-left: 6px solid #3498db;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .task-item:hover {
+            border-left-color: #2980b9;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .task-content {
+            flex-grow: 1;
+            margin-right: 20px;
+        }
+
+        .task-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #1a4f78;
+            margin-bottom: 4px;
+        }
+
+        .task-meta span {
+            font-size: 0.8em;
+            padding: 3px 8px;
+            margin-right: 8px;
+            border-radius: 15px;
+            background-color: #eaf0f6;
+            color: #4a6c8e;
+        }
+
+        .task-item.completed {
+            background-color: #f6fff6;
+            border-left: 6px solid #2ecc71;
+            opacity: 0.75;
+        }
+
+        .task-item.completed .task-title,
+        .task-item.completed .task-meta {
+            text-decoration: line-through;
+        }
+
+        .task-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-actions button {
+            padding: 8px;
+            font-size: 0.75em;
+            min-width: 70px;
+        }
+
+        .view-btn {
+            background: linear-gradient(45deg, #1a4f78, #4a6c8e);
+        }
+
+        .edit-btn {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+        }
+
+        .delete-btn {
+            background: #95a5a6;
+        }
+
+        .detail-field {
+            margin-bottom: 10px;
+        }
+
+        .detail-field strong {
+            color: #1a4f78;
+            margin-right: 5px;
+            font-weight: 600;
+        }
+
+        .detail-field span {
+            display: inline-block;
+            color: #555;
+        }
+
+        /* --- 6. ANIMATIONS --- */
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .task-item.fade-out {
+            animation: fadeOutScale 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeOutScale {
+            from {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            to {
+                opacity: 0;
+                transform: scale(0.9);
+                height: 0;
+                margin-bottom: 0;
+                padding-top: 0;
+                padding-bottom: 0;
+            }
+        }
+
+        /* --- 7. RESPONSIVENESS (UNCHANGED) --- */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            h2 {
+                font-size: 1.3em;
+            }
+
+            .task-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .task-header div {
+                display: flex;
+                flex-wrap: wrap;
+                width: 100%;
+                gap: 10px;
+            }
+
+            #open-create-modal-btn,
+            #logout-btn {
+                flex-grow: 1;
+                margin-left: 0;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .controls input,
+            .controls select,
+            .controls label,
+            #delete-completed-btn {
+                width: 100%;
+            }
+
+            .task-item {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 12px 15px;
+            }
+
+            .task-content {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+
+            .task-actions {
+                justify-content: flex-end;
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .task-actions button {
+                flex-grow: 1;
+                min-width: unset;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+
+            .modal-header h3 {
+                font-size: 1.5em;
+            }
+
+            .close-btn {
+                top: 10px;
+                right: 15px;
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="task-header">
+            <h1>Task Manager</h1>
+            <div>
+                <button id="open-create-modal-btn">➕ Create New Task</button>
+                <button id="logout-btn">Logout</button>
+            </div>
+        </div>
+
+        <h2>Task Controls</h2>
+        <div class="controls">
+            <label for="sort-by">Sort By:</label>
+            <select id="sort-by">
+                <option value="createdAt">Creation Date</option>
+                <option value="dueDate">Due Date</option>
+                <option value="title">Title</option>
+                <option value="completed">Completion Status</option>
+            </select>
+
+            <label for="sort-order">Order:</label>
+            <select id="sort-order">
+                <option value="desc">Descending</option>
+                <option value="asc">Ascending</option>
+            </select>
+
+            <input type="text" id="filter-category" placeholder="Filter by Category">
+
+            <button id="delete-completed-btn">🗑️ Delete Completed Tasks</button>
+        </div>
+
+        <hr>
+
+        <h2>My Tasks</h2>
+        <ul id="task-list">
+        </ul>
+
+        <div id="create-modal" class="modal-backdrop">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Create New Task</h3>
+                    <button class="close-btn" data-modal="create-modal">&times;</button>
+                </div>
+                <form id="task-form">
+                    <input type="text" id="create-title" placeholder="Title (required)" required>
+                    <textarea id="create-description" placeholder="Description"></textarea>
+                    <input type="text" id="create-category" placeholder="Category (e.g., Work, Personal)">
+                    <input type="date" id="create-due-date" placeholder="Due Date">
+                    <button type="submit">Create Task</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="edit-view-modal" class="modal-backdrop">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modal-title-text">Edit Task</h3>
+                    <button class="close-btn" data-modal="edit-view-modal">&times;</button>
+                </div>
+
+                <form id="edit-form">
+                    <input type="hidden" id="edit-task-id">
+                    <input type="text" id="edit-title" required>
+                    <textarea id="edit-description"></textarea>
+                    <input type="date" id="edit-due-date">
+                    <input type="text" id="edit-category">
+                    <button type="submit">Save Changes</button>
+                </form>
+
+                <div id="view-details" style="display: none;">
+                    <div class="detail-field"><strong>Title:</strong> <span id="view-title"></span></div>
+                    <div class="detail-field"><strong>Description:</strong> <span id="view-description"></span></div>
+                    <div class="detail-field"><strong>Due Date:</strong> <span id="view-due-date"></span></div>
+                    <div class="detail-field"><strong>Category:</strong> <span id="view-category"></span></div>
+                    <div class="detail-field"><strong>Status:</strong> <span id="view-status"></span></div>
+                    <div class="detail-field"><strong>Created:</strong> <span id="view-created"></span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const API_BASE_URL = "http://localhost:8080";
+        const TOKEN = localStorage.getItem("token");
+        const USER_ID = localStorage.getItem("userId");
+
+
+        // --- DOM ELEMENTS ---
+        const taskListContainer = document.getElementById("task-list");
+        const sortSelect = document.getElementById("sort-by");
+        const orderSelect = document.getElementById("sort-order");
+        const filterCategory = document.getElementById("filter-category");
+        const deleteCompletedButton = document.getElementById("delete-completed-btn");
+        const logoutButton = document.getElementById("logout-btn");
+        const openCreateModalBtn = document.getElementById("open-create-modal-btn");
+
+        // Modals
+        const createModal = document.getElementById("create-modal");
+        const editViewModal = document.getElementById("edit-view-modal");
+        const closeModalButtons = document.querySelectorAll(".close-btn");
+
+        // Create Form (IDs remain the same, logic works with new HTML order)
+        const createForm = document.getElementById("task-form");
+        const createTitle = document.getElementById("create-title");
+        const createDescription = document.getElementById("create-description");
+        const createDueDate = document.getElementById("create-due-date");
+        const createCategory = document.getElementById("create-category");
+
+        // Edit Form
+        const editForm = document.getElementById("edit-form");
+        const editTaskId = document.getElementById("edit-task-id");
+        const editTitle = document.getElementById("edit-title");
+        const editDescription = document.getElementById("edit-description");
+        const editDueDate = document.getElementById("edit-due-date");
+        const editCategory = document.getElementById("edit-category");
+
+        // View Details
+        const viewDetailsDiv = document.getElementById("view-details");
+        const modalTitleText = document.getElementById("modal-title-text");
+
+
+        // --- UTILITY FUNCTIONS (UNCHANGED) ---
+
+        async function authenticatedFetch(endpoint, options = {}) {
+            if (!TOKEN) {
+                alert("Authentication required. Please log in.");
+                window.location.href = "login.html";
+                return null;
+            }
+
+            const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers: headers });
+
+                if (response.status === 401) {
+                    alert("Session expired or invalid token. Please log in again.");
+                    localStorage.clear();
+                    window.location.href = "login.html";
+                    return null;
+                }
+
+                const text = await response.text();
+                const data = text ? JSON.parse(text) : {};
+
+                if (!response.ok) {
+                    alert(`Error: ${data.msg || response.statusText}`);
+                    return null;
+                }
+
+                return data;
+            } catch (error) {
+                console.error("Fetch Error:", error);
+                alert("Network or server error.");
+                return null;
+            }
+        }
+
+        function openModal(modalElement) {
+            modalElement.style.display = 'flex';
+        }
+
+        function closeModal(modalElement) {
+            modalElement.style.display = 'none';
+        }
+
+        // --- TASK RENDERING (UNCHANGED) ---
+
+        function createTaskElement(task) {
+            const li = document.createElement("li");
+            li.className = `task-item ${task.completed ? 'completed' : ''}`;
+            li.dataset.taskId = task._id;
+
+            const dueDateStr = task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'N/A';
+
+            li.innerHTML = `
+                <div class="task-content">
+                    <h3 class="task-title">${task.title}</h3>
+                    <div class="task-meta">
+                        <span class="task-category">${task.category || 'Uncategorized'}</span>
+                        <span class="task-due-date">Due: ${dueDateStr}</span>
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <input type="checkbox" class="toggle-complete" ${task.completed ? 'checked' : ''} data-id="${task._id}">
+                    <button class="view-btn" data-id="${task._id}">Details</button>
+                    <button class="edit-btn" data-id="${task._id}">Edit</button>
+                    <button class="delete-btn" data-id="${task._id}">Delete</button>
+                </div>
+            `;
+
+            li.querySelector('.toggle-complete').addEventListener('change', toggleTaskCompletion);
+            li.querySelector('.delete-btn').addEventListener('click', deleteTaskHandler);
+
+            li.querySelector('.edit-btn').addEventListener('click', (e) => openEditViewModal(e.target.dataset.id, 'edit'));
+            li.querySelector('.view-btn').addEventListener('click', (e) => openEditViewModal(e.target.dataset.id, 'view'));
+
+            return li;
+        }
+
+        function renderTasks(tasks) {
+            taskListContainer.innerHTML = '';
+            if (tasks && tasks.length === 0) {
+                taskListContainer.innerHTML = '<p class="no-tasks">No tasks found. Create a new one!</p>';
+                return;
+            }
+            tasks.forEach(task => {
+                taskListContainer.appendChild(createTaskElement(task));
+            });
+        }
+
+        // --- API INTERACTIONS (UNCHANGED) ---
+
+        async function fetchAndRenderTasks() {
+            const sortBy = sortSelect.value;
+            const order = orderSelect.value;
+            const category = filterCategory.value;
+
+            let endpoint = `/task?sortBy=${sortBy}&order=${order}`;
+            if (category) {
+                endpoint += `&category=${category}`;
+            }
+
+            const tasks = await authenticatedFetch(endpoint, { method: "GET" });
+            if (tasks) {
+                renderTasks(tasks);
+            }
+        }
+
+        async function handleCreateTask(event) {
+            event.preventDefault();
+
+            // The data retrieval here is correct regardless of HTML input order
+            const taskData = {
+                title: createTitle.value.trim(),
+                description: createDescription.value.trim(),
+                dueDate: createDueDate.value || undefined,
+                category: createCategory.value.trim() || undefined
+            };
+
+            if (!taskData.title) {
+                alert("Task title is required!");
+                return;
+            }
+
+            const newTask = await authenticatedFetch("/task", {
+                method: "POST",
+                body: JSON.stringify(taskData)
+            });
+
+            if (newTask) {
+                closeModal(createModal);
+                createForm.reset();
+                fetchAndRenderTasks();
+            }
+        }
+
+        async function toggleTaskCompletion(event) {
+            const taskId = event.target.dataset.id;
+
+            const updatedTask = await authenticatedFetch(`/task/${taskId}/toggle`, {
+                method: "PATCH",
+            });
+
+            if (updatedTask) {
+                const listItem = document.querySelector(`[data-task-id="${taskId}"]`);
+                if (listItem) {
+                    listItem.classList.toggle('completed', updatedTask.task.completed);
+                }
+            }
+        }
+
+        async function deleteTaskHandler(event) {
+            const taskId = event.target.dataset.id;
+
+            if (!confirm("Are you sure you want to delete this task?")) {
+                return;
+            }
+
+            const response = await authenticatedFetch(`/task/${taskId}`, {
+                method: "DELETE"
+            });
+
+            if (response) {
+                const listItem = document.querySelector(`[data-task-id="${taskId}"]`);
+                if (listItem) {
+                    listItem.classList.add('fade-out'); // Add fade-out animation class
+                    listItem.addEventListener('animationend', () => {
+                        listItem.remove(); // Remove element after animation
+                        if (taskListContainer.children.length === 0) fetchAndRenderTasks();
+                    });
+                }
+                alert(response.msg);
+            }
+        }
+
+        async function deleteCompletedTasks() {
+            if (!confirm("Are you sure you want to delete ALL completed tasks?")) {
+                return;
+            }
+
+            const response = await authenticatedFetch("/task", {
+                method: "DELETE"
+            });
+
+            if (response) {
+                alert(response.msg);
+                fetchAndRenderTasks();
+            }
+        }
+
+        async function handleUpdateTask(event) {
+            event.preventDefault();
+            const taskId = editTaskId.value;
+
+            const updateData = {
+                title: editTitle.value.trim(),
+                description: editDescription.value.trim(),
+                dueDate: editDueDate.value || undefined,
+                category: editCategory.value.trim() || undefined
+            };
+
+            if (!updateData.title) {
+                alert("Task title cannot be empty!");
+                return;
+            }
+
+            const updatedTask = await authenticatedFetch(`/task/${taskId}`, {
+                method: "PUT",
+                body: JSON.stringify(updateData)
+            });
+
+            if (updatedTask) {
+                closeModal(editViewModal);
+                fetchAndRenderTasks();
+                alert("Task updated successfully!");
+            }
+        }
+
+        // --- EDIT/VIEW MODAL LOGIC (UNCHANGED) ---
+
+        async function openEditViewModal(taskId, mode) {
+            const task = await authenticatedFetch(`/task/${taskId}`, { method: "GET" });
+            if (!task) return;
+
+            const getFormattedDate = (dateString) => dateString ? dateString.split('T')[0] : '';
+            const getDisplayDate = (dateString) => dateString ? new Date(dateString).toLocaleDateString() : 'N/A';
+
+            if (mode === 'edit') {
+                modalTitleText.textContent = 'Edit Task';
+                editForm.style.display = 'block';
+                viewDetailsDiv.style.display = 'none';
+
+                editTaskId.value = task._id;
+                editTitle.value = task.title;
+                editDescription.value = task.description || '';
+                editDueDate.value = getFormattedDate(task.dueDate);
+                editCategory.value = task.category || '';
+
+            } else if (mode === 'view') {
+                modalTitleText.textContent = 'Task Details';
+                editForm.style.display = 'none';
+                viewDetailsDiv.style.display = 'block';
+
+                document.getElementById('view-title').textContent = task.title;
+                document.getElementById('view-description').textContent = task.description || 'N/A';
+                document.getElementById('view-due-date').textContent = getDisplayDate(task.dueDate);
+                document.getElementById('view-category').textContent = task.category || 'N/A';
+                document.getElementById('view-status').textContent = task.completed ? 'Completed (✅)' : 'Pending (⏳)';
+                document.getElementById('view-created').textContent = new Date(task.createdAt).toLocaleString();
+            }
+
+            openModal(editViewModal);
+        }
+
+        // --- INITIALIZATION AND LISTENERS (UNCHANGED) ---
+
+        function handleLogout() {
+            localStorage.clear();
+            alert("Logged out successfully.");
+            window.location.href = "login.html";
+        }
+
+        function initTasksPage() {
+            if (!TOKEN || !USER_ID) {
+                handleLogout();
+                return;
+            }
+
+            fetchAndRenderTasks();
+
+            if (openCreateModalBtn) {
+                openCreateModalBtn.addEventListener('click', () => {
+                    createForm.reset();
+                    openModal(createModal);
+                });
+            }
+
+            closeModalButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const modalId = e.target.dataset.modal;
+                    closeModal(document.getElementById(modalId));
+                });
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target === createModal) closeModal(createModal);
+                if (e.target === editViewModal) closeModal(editViewModal);
+            });
+
+            createForm.addEventListener("submit", handleCreateTask);
+            editForm.addEventListener("submit", handleUpdateTask);
+
+            sortSelect.addEventListener('change', fetchAndRenderTasks);
+            orderSelect.addEventListener('change', fetchAndRenderTasks);
+            filterCategory.addEventListener('input', fetchAndRenderTasks);
+            deleteCompletedButton.addEventListener('click', deleteCompletedTasks);
+            logoutButton.addEventListener("click", handleLogout);
+        }
+
+        document.addEventListener("DOMContentLoaded", initTasksPage);
+    </script>
+</body>
+
+</html>

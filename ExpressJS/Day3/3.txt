@@ -1,0 +1,5 @@
+Route is: /about and Method is: GET User visited:1 
+Route is: /about and Method is: GET User visited:2 
+Route is: /about and Method is: GET User visited:3 
+Route is: /contact and Method is: GET User visited:4 
+ 

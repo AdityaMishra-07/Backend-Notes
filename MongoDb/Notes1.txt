@@ -1,0 +1,104 @@
+Data:- 
+Data type:-
+Data Structure:-
+Algorithm:-
+DSA:-
+Database:-
+Spreadsheet:- table(row, column) , ex:- excel
+
+
+Realtional DB                  Non- Realtional database
+SQL                            NO-SQL
+ex- MYSql                      mongo DB Cassendra
+app- banking app               Netfilx, E-com
+
+SQl is used for Structure data(fixed data)
+
+
+Mongo DB :- is used for flexible data  
+        1. flexible schemea
+        2. syntax similler to JS obj
+        3. here data is stored in BSON(Binary object notation) like JSON
+        {"product":"shoes", "qty":"1pc","color":"black"} 
+
+
+Structure:-
+Local Pc            :- thisPc---> cd:Edrive: ----> movies--------------> Pushpa 2
+tech name in mongo  :- Mongo DB---> db-----------> collection(model)---> Document(data)      
+
+
+Query(Commands):-
+
+1. enter to mongodb using cmd :- mongosh
+2. show dbs  :- for showing databases create using mongodb :- it is using to exiting data base
+3. use databsesName :- for going to data base
+   if it not present it create new one
+4. show collections :- for showing folder like  :- to see exiting collections
+5. db.createCollection("name")   :- for creating a new collection
+6. cls is use to cleatr terminal
+7. cntrl+c :- to move out from exiting data base
+8. db.collectionname.find() :- for exccessing document(data)  :- find is method name 
+          find()  :- mehtod is used to get complete(all) the document present in collection and it returns in array format 
+          findOne() :- mehtod is used to first single object data that present in collection and it returns in string format 
+9. db.collectionName.insertOne({name:"Aditya",age:"20"})  :- it is use to insert one document  in object format 
+10. db.collectionName.insertMany([{name:"Aditya",age:"20"}, {name:"durgesh", age:"21"}])  :- it is use to insert many document  :- it store in array format
+
+
+CRUD
+
+create => db.hero.insertMany([{name:"Aditya",age:"20"}, {name:"durgesh", age:"21"}])
+read => db.hero.find({name:"Iron man"})  // filter all Ironman from data 
+update => db.hero.updateMany({name:"IronMan"},{$set:{name:"Aditya"}})  ==> first one is for match query present in it  second one is value   // we also use one or many
+delete => db.hero.deleteMany({name:"Dr. Strange"})
+
+math operation
+
+greater then => gt
+greater then equal to => gte => db.hero.find({health:{$gte:50}})
+less then => lt
+less then equal to => lte
+not equalt to => nq
+
+add new object :
+db.hero.updateMany({},{$set:{status:true}})
+
+
+
+RealtionShip => bond/link
+it is used for data interigity( to make a bond b/w two document)
+
+there is two method to extablish RealtionShip
+
+1. deNormalized
+link inner realition inside it directly 
+{
+        _id:obj(1),
+        name:"ad",
+        age:20,
+        profile:{
+                pic:"",
+                class:"12th",
+        }
+}
+
+2. Normalized / refrence based
+link inner realition outside it (not  directly) 
+{
+        _id:obj(1),
+        name:"ad",
+        age:20,
+        profile:obj(2)
+}
+{
+        _id:obj(2),
+        pic:"",
+        class:"12th",
+}
+
+
+Type of RealtionShip => 
+one to one RealtionShip => one document present in one collection has RealtionShip b/w another document in another collection
+one to many RealtionShip =>  one user place too many order (order to user )
+many to many RealtionShip => student course
+many to one RealtionShip => order to  user
+self refrence RealtionShip =>  emp ---> manager ----> ceo

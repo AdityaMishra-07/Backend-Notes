@@ -1,0 +1,4 @@
+Authentication => verfiy/identfiy karna   (login/ sign up )
+Authoriztion => what permission does an Authentication user have (only paid member are allow)
+
+

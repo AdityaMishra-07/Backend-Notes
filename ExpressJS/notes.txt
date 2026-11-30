@@ -1,0 +1,472 @@
+***1. What is Express.js?
+Express.js is a fast, minimal, and flexible web framework for Node.js that simplifies the development of web servers, REST APIs, 
+routing, middleware, and request-response handling.
+
+
+***2. Why do we need Express.js?
+Node.js already has a built-in http module. We can create a server without Express.
+Express makes it easier to:
+- Create routes
+- Handle HTTP requests
+- Send responses
+- Use middleware
+- Handle errors
+- Create REST APIs
+- Organize backend code
+
+Without Express — using Node.js
+const http = require("http");
+const server = http.createServer((req, res) => {
+    if (req.url === "/") {
+        res.writeHead(200, {
+            "Content-Type": "text/plain"
+        });
+
+        res.end("Home Page");
+    }
+    else if (req.url === "/about") {
+        res.writeHead(200, {
+            "Content-Type": "text/plain"
+        });
+
+        res.end("About Page");
+    }
+    else {
+        res.writeHead(404, {
+            "Content-Type": "text/plain"
+        });
+
+        res.end("Page Not Found");
+    }
+});
+
+server.listen(5000);
+
+Imagine you have 50 routes. You would need to manage all these conditions, response headers, 
+request methods, parsing, and other things manually.
+It becomes difficult to maintain.
+
+With Express.js
+const express = require("express");
+const app = express();
+app.get("/", (req, res) => {
+    res.send("Home Page");
+});
+
+app.get("/about", (req, res) => {
+    res.send("About Page");
+});
+
+app.get("/contact", (req, res) => {
+    res.send("Contact Page");
+});
+
+app.listen(5000);
+
+
+
+***3. What is Routing in Express?
+Routing is the process of defining how a server responds to a particular URL path and 
+HTTP method.
+
+
+
+***4. What are Request and Response objects?
+Whenever a client sends a request to an Express server, Express provides two important objects 
+to the route handler. (req, res)
+
+app.get("/", (req, res) => {
+    // Handle request
+    // Send response
+});
+
+A. Request object — req
+The request object contains information about the incoming request from the client.
+We use it to access:
+- Request parameters
+- Query parameters
+- Request body
+- Headers
+- Cookies (when middleware is used)
+- HTTP method
+- Request URL
+
+B. Response object — res
+The response object is used to send data back to the client.
+We use it to:
+- Send text
+- Send JSON
+- Send HTML
+- Set status codes
+- Set response headers
+- Send errors
+- Redirect the client
+
+Example
+app.get("/user", (req, res) => {
+    res.send("User data");
+});
+
+
+
+***5. Parameters in Express
+This is one of the most important backend concepts.
+
+Express commonly uses three types of data inputs that beginners should distinguish:
+1. Route parameters (GET, PUT, PATCH, DELETE, sometimes POST)
+2. Query parameters (Mostly GET)
+3. Request body (POST, PUT, PATCH; can also be used with DELETE)
+
+A. Route Parameters (req.params)
+Route parameters are values included as part of the URL path.
+
+Example URL:
+/users/101
+Route:
+app.get("/users/:id", (req, res) => {
+    console.log(req.params);
+    res.send(`User ID: ${req.params.id}`);
+});
+
+Output of req.params:
+{
+    id: "101"
+}
+
+What does :id mean? /users/:id
+:id is a dynamic route parameter. It allows different values to match the same route.
+
+Examples: /users/101, /users/102, /users/500
+All three match the same route.
+
+
+B. Query Parameters (req.query)
+Query parameters are values included after ? in the URL.
+
+Example: /products?category=mobile&price=20000
+Route:
+app.get("/products", (req, res) => {
+    console.log(req.query);
+    res.send("Products");
+});
+Output:
+{
+    category: "mobile",
+    price: "20000"
+}
+Why use query parameters?
+They are commonly used for:
+- Searching
+- Filtering
+- Sorting
+- Pagination
+Example: /products?search=laptop, /products?category=electronics, /products?page=2&limit=10, /products?sort=price
+
+
+C. Request Body (req.body)
+The request body contains data sent by the client as part of the HTTP request.
+It is commonly used with:
+- POST
+- PUT
+- PATCH
+Example JSON:
+{
+  "name": "Aditya",
+  "email": "aditya@example.com"
+}
+Route:
+app.post("/users", (req, res) => {
+    console.log(req.body);
+    res.send("User received");
+});
+
+***But before this can work with JSON requests, we must add body-parsing middleware.
+app.use(express.json());
+
+Now Express can parse incoming JSON request bodies and make the parsed data available 
+through req.body.
+
+Example request
+app.use(express.json());
+
+app.post("/users", (req, res) => {
+    const { name, email } = req.body;
+    res.json({
+        message: "User received",
+        name,
+        email
+    });
+});
+
+
+***6. Express Middleware
+Middleware is a function that has access to the request object, response object, and the next() 
+function, and can perform operations during the request-response cycle.
+
+Middleware ek function hota hai jo request aur response ke beech execute hota hai. 
+Ye request ko check kar sakta hai, data modify kar sakta hai, logging kar sakta hai, 
+authentication kar sakta hai, ya next middleware/route handler ko control de sakta hai.
+
+function myMiddleware(req, res, next) {
+    console.log("Middleware executed");
+    next();
+}
+app.use(myMiddleware);
+Parameter  Meaning
+req	       Incoming request
+res	       Response object
+next	   Pass control to the next middleware or handler
+
+**Why is next() important?
+next() passes control to the next middleware or route handler in the current processing chain.
+If you don't call next() and don't send a response, the request(client) may remain pending.
+ 
+** order of middleware is very important
+
+**Interview question: What happens if middleware order is wrong?
+Some middleware may not execute as expected. For example, if your JSON parsing middleware is 
+placed after a route that needs req.body, that route may not receive parsed JSON data.
+
+
+***7. Types of Middleware in Express
+There are several categories.
+Type	                           Purpose
+Application-level middleware	   Applied to the application using app.use() or app methods
+Router-level middleware	           Applied to a specific router
+Built-in middleware	               Provided by Express (express.json() Parses incoming JSON request bodies.)
+Third-party middleware	           Installed from npm (cors, multer, cookie-parser)
+Error-handling middleware	       Handles errors in the application
+
+
+
+***8. Response methods in Express
+The res object is used to send responses back to the client.
+
+Method	           Purpose
+res.send()	       Send text, HTML or other response content
+res.json()	       Send JSON response
+res.status()       Set HTTP status code
+res.sendStatus()   Set status and send its standard text
+res.redirect()	   Redirect the client
+res.end()	       End the response
+res.set()	       Set response headers
+
+res.send()
+app.get("/", (req, res) => {
+    res.send("Hello World");
+});
+
+res.json()
+app.get("/user", (req, res) => {
+    res.json({
+        name: "Aditya",
+        role: "Developer"
+    });
+});
+
+res.status()
+app.get("/not-found", (req, res) => {
+    res.status(404).send("Page not found");
+});
+
+Combine status and JSON
+app.post("/users", (req, res) => {
+    res.status(201).json({
+        success: true,
+        message: "User created successfully"
+    });
+});
+
+res.sendStatus()
+res.sendStatus(404);
+
+Sends status code 404 with the corresponding standard status message as the response body.
+res.redirect()
+app.get("/old-page", (req, res) => {
+    res.redirect("/new-page");
+});
+
+
+
+***9. What is Express Router?
+When you create a small backend, all routes can be placed inside one server.js file.
+But in a real application, you may have:
+- 20 user routes
+- 15 product routes
+- 10 order routes
+- Authentication routes
+- Admin routes
+Keeping everything in one file becomes difficult.
+Express provides express.Router() to create modular route handlers.
+With
+
+
+
+***10. What is a Controller?
+A controller is a function that handles a particular application request and contains the related request-handling logic.
+In a clean backend, we separate routes from controllers.
+Routes:- Routes decide which controller function should handle a request.
+Controllers:- Controllers contain the logic for handling that request.
+Why separate controllers?
+- Cleaner code
+- Easier maintenance
+- Reusable logic
+- Easier testing
+- Better project structure
+
+controllers/userController.js
+const getUsers = (req, res) => {
+    res.json([
+        { id: 1, name: "Aditya" },
+        { id: 2, name: "Rahul" }
+    ]);
+};
+const getUserById = (req, res) => {
+    const id = req.params.id;
+
+    res.json({
+        id,
+        name: "Aditya"
+    });
+};
+
+module.exports = {
+    getUsers,
+    getUserById
+};
+
+
+routes/userRoutes.js
+const express = require("express");
+const router = express.Router();
+const {
+    getUsers,
+    getUserById
+} = require("../controllers/userController");
+
+router.get("/", getUsers);
+router.get("/:id", getUserById);
+module.exports = router;
+
+server.js
+const express = require("express");
+const userRoutes = require("./routes/userRoutes");
+const app = express();
+app.use(express.json());
+app.use("/api/users", userRoutes);
+app.listen(5000, () => {
+    console.log("Server running");
+});
+
+
+
+***11. What is Error Handling in Express?
+Error handling is the process of catching errors and returning appropriate responses instead of 
+allowing unexpected failures to crash or disrupt the application.
+
+Centralized error handling
+Instead of writing the same error-response logic in every route, you can create 
+centralized error-handling middleware.
+
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(500).json({
+        success: false,
+        message: "Something went wrong"
+    });
+});
+Error-handling middleware should generally be registered after the routes and other middleware 
+it needs to handle.
+
+
+
+
+***12. What is CORS?
+CORS (Cross-Origin Resource Sharing) is a browser security mechanism that allows a server to 
+specify which origins may access its resources through browser-based cross-origin requests.
+npm install cors
+
+Use:
+const cors = require("cors");
+app.use(cors({
+    origin: "http://localhost:5173"
+}));
+
+Important interview point
+CORS is enforced by browsers. It is not authentication or authorization, and it does not stop 
+non-browser clients such as curl or Postman from making requests.
+
+
+
+
+***13. Important Express security concepts
+Concept	                          Purpose
+Input validation	              Check incoming data before processing
+Authentication	                  Verify who the user is
+Authorization	                  Check what the user is allowed to do
+Password hashing	              Store passwords securely using hashing algorithms
+JWT / sessions	                  Maintain authentication state using appropriate mechanisms
+CORS	                          Configure browser cross-origin access
+Rate limiting	                  Reduce abuse and excessive requests
+Helmet	                          Set security-related HTTP headers
+Environment variables	          Store configuration and secrets outside source code
+SQL/NoSQL injection prevention	  Prevent malicious input from manipulating queries
+Error handling	                  Avoid leaking sensitive information
+
+Express itself does not automatically provide complete authentication, validation, or security for your application. These must be implemented and configured appropriately.
+
+
+
+
+
+
+
+
+Express.js interview questions
+Q1. What is Express.js?
+Express.js is a lightweight and flexible web framework for Node.js used to build web servers, REST APIs, routing, and 
+backend applications.
+
+Q2. Is Express a language?
+No. Express is a framework written in JavaScript and used with Node.js.
+
+Q3. Why do we use Express when Node.js already exists?
+Node.js provides the runtime and built-in capabilities to build servers. Express simplifies server development by providing 
+convenient routing, middleware, request handling, and response methods.
+
+Q4. What is routing?
+Routing determines how an application responds to a particular URL path and HTTP method.
+
+Q5. What is middleware?
+Middleware is a function that executes during the request-response cycle and can process requests, send responses, 
+pass control onward, or handle errors.
+
+Q6. What is next()?
+next() passes control to the next middleware or handler in the current processing chain.
+
+Q7. What is the difference between req.params and req.query?
+req.params contains route parameters, such as /users/10. req.query contains query string parameters, such as /users?page=2.
+
+Q8. What is req.body?
+It contains the parsed request body data, commonly used when clients send data through POST, PUT or PATCH requests.
+
+Q9. Why do we use express.json()?
+It is built-in middleware that parses incoming JSON request bodies so they can be accessed through req.body.
+
+Q10. What is Express Router?
+Express Router is a modular routing system used to organize routes into separate files or groups.
+
+Q11. What is a controller?
+A controller contains the logic for handling a particular request and producing a response.
+
+Q12. What is CORS?
+CORS is a browser security mechanism that controls cross-origin access based on server-provided headers.
+
+Q13. What is the difference between res.send() and res.json()?
+res.send() can send different types of response content. res.json() sends a JSON response and sets the appropriate content type.
+
+Q14. What is the difference between app.use() and app.get()?
+app.use() is commonly used to register middleware or mount routers. app.get() registers a handler for GET requests to a specified route.
+
+Q15. What is the difference between Node.js and Express.js?
+Node.js is the runtime environment; Express.js is a web framework that runs on Node.js and simplifies backend development.

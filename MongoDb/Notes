@@ -1,0 +1,467 @@
+1. What is MongoDB?
+MongoDB is a NoSQL, document-oriented database that stores data in flexible, JSON-like documents called BSON documents.
+
+Interview point: NoSQL doesn't mean that the database has no structure. MongoDB documents can have structure, validation, 
+and relationships; its schema is simply more flexible.
+
+2. MongoDB's data structure
+MongoDB organizes data in this hierarchy:
+Database
+Example: taskApp
+Collection
+Example: users
+Documents
+Individual user records
+Fields
+name, email, age, password, etc.
+
+Database:-A database is a container that holds related collections.
+Collection:- A collection groups similar documents.
+Document:- A document is an individual record inside a collection.
+Field:- A field is a single key-value pair inside a document.
+
+
+3. BSON and JSON
+MongoDB uses BSON internally because it supports richer data types and efficient processing compared with plain JSON.
+
+
+4. MongoDB document and _id
+Every MongoDB document has a unique identifier called _id.
+If you don't provide _id when inserting a document, MongoDB generally generates an ObjectId automatically.
+
+What is ObjectId?
+ObjectId is a special identifier type commonly used as the default value of _id in MongoDB.
+
+Important: _id is unique within a collection and has a unique index by default.
+
+
+5. Flexible Schema in MongoDB
+In SQL, tables commonly have predefined columns. MongoDB provides flexible document structures.
+
+Example: two documents in the same collection:
+{
+  "name": "Aditya",
+  "email": "aditya@gmail.com"
+}
+{
+  "name": "Rahul",
+  "email": "rahul@gmail.com",
+  "age": 22,
+  "skills": ["Java", "Python"]
+}
+
+
+6. CRUD Operations
+CRUD is one of the most important MongoDB topics.
+Operation	Meaning	        MongoDB methods
+C	        Create	        insertOne(), insertMany()
+R	        Read	        find(), findOne()
+U	        Update	        updateOne(), updateMany()
+D	        Delete	        deleteOne(), deleteMany()
+
+Let's understand these with examples.
+A. Create — Insert data
+Insert one document
+db.users.insertOne({
+  name: "Aditya",
+  email: "aditya@gmail.com",
+  age: 21
+});
+
+
+Insert multiple documents
+db.users.insertMany([
+  {
+    name: "Aditya",
+    email: "aditya@gmail.com"
+  },
+  {
+    name: "Rahul",
+    email: "rahul@gmail.com"
+  },
+  {
+    name: "Aman",
+    email: "aman@gmail.com"
+  }
+]);
+
+
+- insertOne() → inserts one document.
+- insertMany() → inserts multiple documents.
+B. Read — Retrieve data
+Get all documents
+db.users.find();
+
+
+Get one document
+db.users.findOne({
+  name: "Aditya"
+});
+
+
+Find documents using conditions
+db.users.find({
+  age: 21
+});
+
+
+Find using multiple conditions
+db.users.find({
+  age: 21,
+  city: "Bhopal"
+});
+
+
+When multiple conditions are specified like this, MongoDB uses AND logic by default.
+C. Update — Modify data
+Update one document
+db.users.updateOne(
+  { name: "Aditya" },
+  { $set: { age: 22 } }
+);
+
+
+Here:
+- updateOne() → updates the first matching document.
+- { name: "Aditya" } → filter.
+- $set → updates or creates the specified field.
+Update multiple documents
+db.users.updateMany(
+  { city: "Bhopal" },
+  { $set: { country: "India" } }
+);
+
+
+Replace a field value
+db.users.updateOne(
+  { name: "Aditya" },
+  { $set: { city: "Bhopal" } }
+);
+
+
+D. Delete — Remove data
+Delete one document
+db.users.deleteOne({
+  name: "Aditya"
+});
+
+
+Delete multiple documents
+db.users.deleteMany({
+  city: "Bhopal"
+});
+Be careful: an empty filter {} in deleteMany({}) matches all documents in the collection.
+
+
+
+7. MongoDB Query Operators
+Operators allow you to perform more advanced searches and updates.
+
+- Comparison operators
+Operator	Meaning
+$eq	        Equal
+$ne	        Not equal
+$gt	        Greater than
+$gte	    Greater than or equal
+$lt	        Less than
+$lte	    Less than or equal
+$in	        Matches any value in an array of provided values
+$nin	    Matches none of the provided values
+
+- Logical operators
+Operator	Meaning
+$and	    All conditions must be true
+$or	        At least one condition must be true
+$not	    Negates a condition
+$nor	    None of the conditions should match
+
+- Update Operators
+Operator	Purpose
+$set	    Set/update a field
+$unset	    Remove a field
+$inc	    Increment/decrement a numeric field
+$push	    Add an item to an array
+$pull	    Remove matching items from an array
+$addToSet	Add to array only if it doesn't already exist
+
+
+
+8. Sorting, Limit, Skip and Projection
+These are used very frequently when building APIs.
+
+- Sorting
+Sort by age in ascending order: db.users.find().sort({ age: 1 });
+Sort by age in descending order: db.users.find().sort({ age: -1 });
+
+- Limit
+Return only the first 5 documents: db.users.find().limit(5);
+
+- Skip
+Skip the first 5 documents: db.users.find().skip(5);
+
+- Projection
+Projection means selecting which fields you want to return.
+db.users.find(
+  {},
+  { name: 1, email: 1 }
+);
+This returns only the name, email, and _id fields by default.
+
+- To exclude _id:
+db.users.find(
+  {},
+  { name: 1, email: 1, _id: 0 }
+);
+
+
+- Pagination example
+Suppose there are 100 tasks and you want to show 10 tasks per page.
+Page	Skip	Limit
+1	     0	     10
+2	     10	     10
+3	     20	     10
+4	     30	     10
+
+MongoDB query:
+db.tasks.find()
+  .skip(10)
+  .limit(10);
+
+General formula: skip = (page-1) X limit
+This is how backend pagination is commonly implemented.
+
+
+
+9. Relationships in MongoDB
+MongoDB is NoSQL, but it still supports relationships between data.
+There are two main approaches:
+
+A. Embedding
+Store related data inside the same document.
+{
+  "name": "Aditya",
+  "email": "aditya@gmail.com",
+  "address": {
+    "city": "Bhopal",
+    "state": "Madhya Pradesh"
+  }
+}
+When to use embedding?
+- Data is closely related.
+- Data is usually accessed together.
+- Data is relatively small.
+- The embedded data doesn't need independent management in many cases.
+
+B. Referencing
+Store the ID of another document.
+
+users collection
+{
+  "_id": "user101",
+  "name": "Aditya"
+}
+
+tasks collection
+{
+  "_id": "task101",
+  "title": "Learn MongoDB",
+  "userId": "user101"
+}
+The task document refers to the user using userId
+
+When to use referencing?
+- Data is large.
+- Related data is frequently updated independently.
+- Many documents refer to the same entity.
+- You need to avoid unnecessary duplication.
+
+10. Aggregation Pipeline
+Aggregation is used to process data and generate results from multiple documents.
+
+Interview definition
+MongoDB aggregation is a framework used to process documents through a sequence of stages to filter, transform, group, sort, and calculate results.
+
+Hinglish
+Aggregation mein hum documents ko ek pipeline ke through pass karte hain. Har stage data ko filter, modify, group ya calculate kar sakti hai, aur final result return hota hai.
+
+Important   aggregation stages
+Stage	    Purpose
+$match	    Filter documents
+$group	    Group documents and calculate aggregates
+$sort	    Sort documents
+$project	Select or transform fields
+$limit	    Limit results
+$skip	    Skip results
+$lookup	    Join data from another collection
+$unwind	    Convert array elements into separate documents
+
+This pipeline:
+1. Finds completed tasks.
+2. Groups them by user.
+3. Counts completed tasks per user.
+4. Sorts users by completed task count.
+
+
+11. What is Mongoose?
+Mongoose is an Object Data Modeling (ODM) library for MongoDB and Node.js that provides schemas, models, validation, and convenient methods for interacting with MongoDB.
+
+
+
+12. MongoDB vs Mongoose
+MongoDB   	                               Mongoose
+Database	                               Node.js library
+Stores data	                               Helps backend interact with the database
+Provides native database operations	       Provides schemas, models and validation
+Database technology	                       ODM
+
+MongoDB is the database. Mongoose is a library used by your backend to work with that database.
+
+
+
+13. Mongoose Schema
+A schema defines the structure, types, and rules for documents managed through a Mongoose model.
+
+import mongoose from "mongoose";
+const userSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true
+  },
+
+  email: {
+    type: String,
+    required: true,
+    unique: true
+  },
+
+  age: {
+    type: Number
+  }
+});
+
+
+14. What is a Mongoose Model?
+A model is created from a schema and is used to interact with a MongoDB collection.
+
+const User = mongoose.model("User", userSchema);
+Now User is a model that allows you to perform database operations.
+For example:
+const user = await User.find();
+
+
+15. Schema vs Model
+Schema	      Model
+Defines       document structure	Performs database operations
+Defines       fields and validation	Create, read, update, delete
+Blueprint	  Interface to interact with collection
+
+
+
+16. Connect MongoDB with Node.js using Mongoose
+Let's connect MongoDB to your Express backend.
+
+Step 1: Install packages
+Inside your backend project: npm install mongoose dotenv
+- mongoose → connects to and interacts with MongoDB.
+- dotenv → reads environment variables from a .env file.
+
+Step 2: Create .env
+PORT=5000
+MONGO_URI=mongodb+srv://your-connection-string
+
+For MongoDB Atlas, copy the connection string from your cluster and replace the placeholders.
+
+Never upload your actual database password or connection string to GitHub.
+
+Step 3: Create database connection
+Create a file: config/db.js
+import mongoose from "mongoose";
+const connectDB = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log("MongoDB Connected Successfully");
+  } catch (error) {
+    console.log("MongoDB Connection Failed:", error.message);
+    process.exit(1);
+  }
+};
+export default connectDB;
+
+Explanation:
+mongoose.connect() establishes a connection between your Node.js backend and MongoDB.
+await waits for the connection attempt to finish.
+If the connection fails, the catch block handles the error.
+
+Step 4: Configure your server
+import express from "express";
+import dotenv from "dotenv";
+import connectDB from "./config/db.js";
+
+dotenv.config();
+const app = express();
+app.use(express.json());
+connectDB();
+app.get("/", (req, res) => {
+  res.send("Backend Server Running");
+});
+app.listen(process.env.PORT, () => {
+  console.log("Server running on port", process.env.PORT);
+});
+
+
+
+
+
+
+
+17. Most important interview questions
+
+Q1. What is MongoDB?
+MongoDB is a NoSQL, document-oriented database that stores data in BSON format using flexible documents.
+
+Q2. What is the difference between a collection and a document?
+A collection is a group of documents. A document is an individual record inside that collection.
+
+Q3. What is BSON?
+BSON stands for Binary JSON. It is MongoDB's binary-encoded document format that supports additional data types.
+
+Q4. What is _id?
+_id is a unique identifier for a document within its collection. MongoDB automatically generates it if it is not provided.
+
+Q5. What is Mongoose?
+Mongoose is an ODM library for Node.js that helps interact with MongoDB using schemas, models, validation, and convenient database methods.
+
+Q6. What is a schema?
+A schema defines the structure, field types, and validation rules for documents managed by a Mongoose model.
+
+Q7. What is a model?
+A model is created from a Mongoose schema and provides an interface to perform database operations.
+
+Q8. What is the difference between find() and findOne()?
+- find() returns all matching documents as an array.
+- findOne() returns the first matching document or null.
+
+Q9. What is the difference between updateOne() and updateMany()?
+- updateOne() updates one matching document.
+- updateMany() updates all matching documents.
+
+Q10. What is the difference between $set and $inc?
+- $set assigns a value to a field.
+- $inc increases or decreases a numeric field by a given amount.
+
+Q11. What is an index?
+An index is a data structure that improves query performance by helping MongoDB locate documents more efficiently.
+
+Q12. What is aggregation?
+Aggregation is a framework for processing data through stages such as filtering, grouping, sorting, and calculating results.
+
+Q13. What is the difference between embedding and referencing?
+Embedding stores related information within a document. Referencing stores another document's identifier to connect separate documents.
+
+Q14. What is MongoDB Atlas?
+MongoDB Atlas is MongoDB's cloud database platform used to host and manage databases online.
+
+Q15. Is MongoDB schema-less?
+MongoDB is schema-flexible, not necessarily schema-less. We can apply schema validation through MongoDB itself or libraries such as Mongoose.
+
+

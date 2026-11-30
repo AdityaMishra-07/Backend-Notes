@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <style>
+        /* CSS from your original code (omitted for brevity) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            color: white;
+            max-width: 800px;
+        }
+
+        header h2 {
+            font-size: 1.5rem;
+        }
+
+        header button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            background: white;
+            color: #764ba2;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        header button:hover {
+            background: #f0f0f0;
+        }
+
+        .container {
+            background: white;
+            max-width: 800px;
+            width: 100%;
+            margin-top: 20px;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .controls input,
+        .controls select {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            min-width: 0;
+        }
+
+        .controls select {
+            margin: 0 10px;
+            flex: 0.5;
+        }
+
+        #addTaskBtn {
+            flex: 0.2;
+            min-width: 80px;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #addTaskBtn:hover {
+            background: #5a6ed1;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.1s;
+        }
+
+        li:hover {
+            background: #f9f9f9;
+        }
+
+        li .info {
+            flex-grow: 1;
+            max-width: 80%;
+            cursor: pointer;
+        }
+
+        li .info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        li .info p {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        li.completed {
+            opacity: 0.7;
+            background: #f0f0f0;
+        }
+
+        li.completed .info h4 {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 1.2rem;
+            color: #764ba2;
+            transition: color 0.2s;
+        }
+
+        .actions button:hover {
+            color: #667eea;
+        }
+
+        .actions .delete-btn:hover {
+            color: #dc3545;
+        }
+
+        /* Popup (add task) */
+        #popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        #popup h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        #popup input,
+        #popup textarea {
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            resize: vertical;
+        }
+
+        #popup button {
+            padding: 10px 15px;
+            margin-right: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        #saveTaskBtn {
+            background: #28a745;
+            color: white;
+        }
+
+        #saveTaskBtn:hover {
+            background: #218838;
+        }
+
+        #popup button:last-child {
+            background: #dc3545;
+            color: white;
+        }
+
+        #popup button:last-child:hover {
+            background: #c82333;
+        }
+
+        /* Overlay for popup */
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 99;
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 200;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h2>My Todo List</h2>
+        <button id="logoutBtn">Logout</button>
+    </header>
+
+    <div class="container">
+        <div class="controls">
+            <input type="text" id="search" placeholder="Search task...">
+            <select id="sort">
+                <option value="createdAt_desc">Sort: Newest</option>
+                <option value="dueDate_asc">Due Date</option>
+                <option value="title_asc">Title</option>
+            </select>
+            <button id="addTaskBtn">+ Add</button>
+        </div>
+        <ul id="taskList">
+        </ul>
+    </div>
+
+    <div id="overlay"></div>
+
+    <div id="popup">
+        <h3>Add New Task</h3>
+        <input type="text" id="taskTitle" placeholder="Title">
+        <textarea id="taskDesc" placeholder="Description"></textarea>
+        <input type="date" id="taskDate" title="Due Date">
+        <input type="text" id="taskCat" placeholder="Category (Optional)">
+        <button id="saveTaskBtn">Save</button>
+        <button id="cancelTaskBtn">Cancel</button>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        const API_URL = "http://localhost:8080";
+        const token = localStorage.getItem("token");
+        const userId = localStorage.getItem("userId");
+
+        // --- Authentication Check ---
+        if (!token || !userId) {
+            alert("Please login first!");
+            window.location.href = "index.html";
+            return;
+        }
+
+        // --- DOM Elements ---
+        const taskList = document.getElementById("taskList");
+        const searchInput = document.getElementById("search");
+        const sortSelect = document.getElementById("sort");
+        const logoutBtn = document.getElementById("logoutBtn");
+        const addTaskBtn = document.getElementById("addTaskBtn"); // The button that was failing
+        const popup = document.getElementById("popup");
+        const overlay = document.getElementById("overlay");
+        const saveTaskBtn = document.getElementById("saveTaskBtn");
+        const cancelTaskBtn = document.getElementById("cancelTaskBtn");
+
+        // --- Utility Functions ---
+
+        function showToast(msg, success = true) {
+            const toast = document.getElementById("toast");
+            if (!toast) return;
+
+            toast.textContent = msg;
+            toast.style.background = success ? "#28a745" : "#dc3545";
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.opacity = '1'; }, 10);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.style.display = "none", 300);
+            }, 2000);
+        }
+
+        function openPopup() {
+            if (popup && overlay) {
+                popup.style.display = 'block';
+                overlay.style.display = 'block';
+            }
+        }
+
+        function closePopup() {
+            if (popup && overlay) {
+                popup.style.display = 'none';
+                overlay.style.display = 'none';
+                // Clear inputs when closing
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskDesc').value = '';
+                document.getElementById('taskDate').value = '';
+                document.getElementById('taskCat').value = '';
+            }
+        }
+
+        // --- Core Task Management Functions ---
+
+        // 1. Fetch Tasks (List)
+        async function fetchTasks() {
+            const searchQuery = searchInput ? searchInput.value : '';
+            const sortBy = sortSelect ? sortSelect.value : 'createdAt_desc';
+            const url = `${API_URL}/task?search=${encodeURIComponent(searchQuery)}&sortBy=${encodeURIComponent(sortBy)}`;
+
+            try {
+                const response = await fetch(url, {
+                    headers: { Authorization: token } // No 'Bearer'
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        console.log("session expired")
+                        showToast("Session expired or unauthorized. Please re-login.", false);
+                    } else {
+                        const errorData = await response.json().catch(() => ({ message: response.statusText }));
+                        console.log("Failed to fetch tasks:")
+                        showToast(`Failed to fetch tasks: ${errorData.message || response.statusText}`, false);
+                    }
+                    return;
+                }
+
+                const tasks = await response.json();
+                renderTasks(tasks);
+            } catch (error) {
+                console.error("Network error while fetching tasks:", error);
+                showToast("Network error. Check if backend is running.", false);
+            }
+        }
+
+        // 2. Toggle Task Completion Status
+        async function toggleTask(id) {
+            try {
+                const response = await fetch(`${API_URL}/task/${id}/toggle`, {
+                    method: "PATCH",
+                    headers: { Authorization: token } // No 'Bearer'
+                });
+
+                if (!response.ok) throw new Error("Failed to toggle status.");
+
+                showToast("Task completion status updated!", true);
+                fetchTasks();
+            } catch (error) {
+                console.error(`Error toggling task ${id}:`, error);
+                showToast("Failed to toggle task status.", false);
+            }
+        }
+
+        // 3. Delete Task
+        async function deleteTask(id) {
+            if (!confirm("Are you sure you want to delete this task?")) return;
+            try {
+                const response = await fetch(`${API_URL}/task/${id}`, {
+                    method: "DELETE",
+                    headers: { Authorization: token } // No 'Bearer'
+                });
+
+                if (!response.ok) throw new Error("Failed to delete task.");
+
+                showToast("Task successfully deleted!", true);
+                fetchTasks();
+            } catch (error) {
+                console.error(`Error deleting task ${id}:`, error);
+                showToast("Failed to delete task.", false);
+            }
+        }
+
+        // 4. Add New Task
+        async function addTask(title, description, dueDate, category) {
+            try {
+                const response = await fetch(`${API_URL}/task`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: token // No 'Bearer'
+                    },
+                    body: JSON.stringify({ title, description, dueDate, category })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ message: response.statusText }));
+                    throw new Error(errorData.message || response.statusText);
+                }
+
+                showToast("Task added successfully!", true);
+                closePopup();
+                fetchTasks();
+            } catch (error) {
+                console.error("Error adding task:", error);
+                showToast(`Failed to add task: ${error.message || 'Unknown Error'}`, false);
+            }
+        }
+
+        // --- Render Function with Interactivity ---
+
+        function renderTasks(tasks) {
+            if (!taskList) return;
+
+            taskList.innerHTML = '';
+            if (tasks.length === 0) {
+                taskList.innerHTML = '<p style="text-align: center; color: #888;">No tasks found. Click Add to create one!</p>';
+                return;
+            }
+
+            tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.id = `task-${task._id}`;
+                li.className = task.isCompleted ? 'completed' : '';
+
+                // Task Info Area (Toggle on click)
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'info';
+                infoDiv.innerHTML = `
+                    <h4>${task.title}</h4>
+                    <p>${task.description || 'No description'}</p>
+                    <p style="font-size: 0.7rem; color: #aaa;">Due: ${task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'N/A'} | Category: ${task.category || 'None'}</p>
+                `;
+                infoDiv.addEventListener('click', () => toggleTask(task._id));
+
+                // Action Buttons
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'actions';
+
+                // Toggle Button 
+                const toggleBtn = document.createElement('button');
+                toggleBtn.className = 'toggle-btn';
+                toggleBtn.innerHTML = task.isCompleted ? '&#x2713;' : '&#x2717;'; // Checkmark or X
+                toggleBtn.style.color = task.isCompleted ? '#28a745' : '#dc3545';
+                toggleBtn.title = task.isCompleted ? 'Mark Incomplete' : 'Mark Complete';
+                toggleBtn.addEventListener('click', () => toggleTask(task._id));
+
+                // Delete Button
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.innerHTML = '&#x1F5D1;'; // Trash icon
+                deleteBtn.title = 'Delete Task';
+                deleteBtn.addEventListener('click', () => deleteTask(task._id));
+
+                actionsDiv.appendChild(toggleBtn);
+                actionsDiv.appendChild(deleteBtn);
+
+                li.appendChild(infoDiv);
+                li.appendChild(actionsDiv);
+                taskList.appendChild(li);
+            });
+        }
+
+        // --- Event Handlers for Popup ---
+
+        function handleSaveTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            const description = document.getElementById('taskDesc').value.trim();
+            const dueDate = document.getElementById('taskDate').value;
+            const category = document.getElementById('taskCat').value.trim();
+
+            if (!title) {
+                return showToast("Task title is required.", false);
+            }
+
+            addTask(title, description, dueDate, category);
+        }
+
+        // --- Event Listeners and Initial Load ---
+
+        // Search & Sort Events
+        if (searchInput) {
+            searchInput.addEventListener("input", fetchTasks);
+        }
+        if (sortSelect) {
+            sortSelect.addEventListener("change", fetchTasks);
+        }
+
+        // Popup Buttons FIX: Ensure listeners are attached to the elements
+        if (addTaskBtn) {
+            addTaskBtn.addEventListener("click", openPopup); // FIX: Opens the popup
+        }
+        if (saveTaskBtn) {
+            saveTaskBtn.addEventListener("click", handleSaveTask);
+        }
+        if (cancelTaskBtn) {
+            cancelTaskBtn.addEventListener("click", closePopup);
+        }
+        if (overlay) {
+            overlay.addEventListener("click", closePopup);
+        }
+
+        // Logout
+        if (logoutBtn) {
+            logoutBtn.addEventListener("click", () => {
+                localStorage.removeItem("token");
+                localStorage.removeItem("userId");
+                window.location.href = "index.html";
+            });
+        }
+
+        // Initial Load
+        document.addEventListener('DOMContentLoaded', fetchTasks);
+    </script>
+</body>
+
+</html>

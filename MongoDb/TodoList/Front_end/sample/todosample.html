@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPG Quest Manager</title>
+    <!-- Load Font Awesome 6 Free -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        /* Grid layout */
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        @media(min-width:768px) {
+            .md-grid-3 {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+
+        @media(max-width:767px) {
+            .md-grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: rgba(55, 55, 55, 0.6);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .profile-pic {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 2px solid #9d4edd;
+            object-fit: cover;
+            margin-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #1f1f1f;
+            padding: 15px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .stat-card:hover {
+            background: #272727;
+        }
+
+        .stat-title {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        /* Level and XP */
+        .level-xp {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .xp-bar-bg {
+            background: #333;
+            height: 12px;
+            border-radius: 6px;
+            margin-top: 5px;
+        }
+
+        .xp-bar-fill {
+            background: linear-gradient(to right, #9d4edd, #f472b6);
+            height: 12px;
+            border-radius: 6px;
+            transition: width 0.3s;
+        }
+
+        /* Coins */
+        .coins-card {
+            background: #1f1f1f;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .coins-card:hover {
+            background: #272727;
+        }
+
+        /* Tasks Section */
+        .tasks-card {
+            background: #111;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .task-list {
+            max-height: 480px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        /* Task item */
+        .task-item {
+            background: #1f1f1f;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .task-item:hover {
+            background: #272727;
+            transform: translateX(5px);
+        }
+
+        .task-info {
+            display: flex;
+            flex-direction: column;
+            max-width: 70%;
+        }
+
+        .task-title {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .task-description {
+            font-size: 14px;
+            color: #aaa;
+            margin-top: 3px;
+        }
+
+        .task-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-buttons button {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .btn-complete {
+            background: #16a34a;
+            color: #fff;
+        }
+
+        .btn-complete:hover {
+            background: #22c55e;
+        }
+
+        .btn-delete {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        .btn-delete:hover {
+            background: #ef4444;
+        }
+
+        .task-reward {
+            background: rgba(139, 92, 246, 0.3);
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Scrollbar */
+        .task-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .task-list::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 4px;
+        }
+
+        .task-list::-webkit-scrollbar-thumb:hover {
+            background: #6b3880;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1f2937;
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+        }
+
+        .modal-content input,
+        .modal-content textarea,
+        .modal-content select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #2a2a2a;
+            color: #fff;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .new-task-btn {
+            background: linear-gradient(to right, #9d4edd, #f472b6);
+            color: #fff;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .new-task-btn:hover {
+            transform: scale(1.05);
+        }
+
+        @media(max-width:768px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="grid md-grid-3">
+            <!-- Profile Section -->
+            <div>
+                <div class="profile-card">
+                    <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExNWlieXd6bDI4ZTg1NGMyaDFpdGZibHVraGw2dWZ4ZHV3cDBkaXhkbCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ip1NduMj923iZnuHfb/giphy.webp"
+                        class="profile-pic">
+                    <h2>Welcome, <span id="playerName">Adventurer</span> <button onclick="editName()"><i
+                                class="fas fa-edit"></i></button></h2>
+                    <div class="level-xp">
+                        <span>Level <span id="level">1</span></span>
+                        <span>XP: <span id="xp">0</span>/100</span>
+                    </div>
+                    <div class="xp-bar-bg">
+                        <div id="xpBar" class="xp-bar-fill" style="width:0%;"></div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-title"><i class="fas fa-fist-raised text-yellow-500"></i> Strength</div>
+                            <div id="strength" class="stat-value">10</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title"><i class="fas fa-brain text-blue-500"></i> Intelligence</div>
+                            <div id="intelligence" class="stat-value">10</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title"><i class="fas fa-star text-purple-500"></i> Charisma</div>
+                            <div id="charisma" class="stat-value">10</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title"><i class="fas fa-palette text-pink-500"></i> Creativity</div>
+                            <div id="creativity" class="stat-value">10</div>
+                        </div>
+                    </div>
+                    <div class="coins-card">
+                        <span>🪙 Coins</span>
+                        <span id="coins">100</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Section -->
+            <div>
+                <div class="tasks-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h2>Active Quests</h2>
+                        <button class="new-task-btn" onclick="openModal('newTaskModal')"><i class="fas fa-plus"></i> New
+                            Quest</button>
+                    </div>
+                    <div id="taskList" class="task-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="newTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Quest</h3>
+                <button onclick="closeModal('newTaskModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="newTaskForm" onsubmit="addNewTask(event)">
+                <input type="text" id="taskTitle" placeholder="Quest Title" required>
+                <textarea id="taskDescription" rows="3" placeholder="Description"></textarea>
+                <select id="taskRewardType">
+                    <option value="strength">Strength</option>
+                    <option value="intelligence">Intelligence</option>
+                    <option value="charisma">Charisma</option>
+                    <option value="creativity">Creativity</option>
+                </select>
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" onclick="closeModal('newTaskModal')"
+                        style="padding:8px 12px; border-radius:8px; background:#444;">Cancel</button>
+                    <button type="submit"
+                        style="padding:8px 12px; border-radius:8px; background:linear-gradient(to right,#9d4edd,#f472b6); color:#fff;">Create
+                        Quest</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // App state
+        let state = {
+            playerName: "Adventurer",
+            level: 1,
+            xp: 0,
+            coins: 100,
+            stats: { strength: 10, intelligence: 10, charisma: 10, creativity: 10 },
+            tasks: []
+        };
+
+        // Modal
+        function openModal(id) { document.getElementById(id).classList.add("active"); document.body.style.overflow = "hidden"; }
+        function closeModal(id) { document.getElementById(id).classList.remove("active"); document.body.style.overflow = "auto"; document.getElementById("newTaskForm").reset(); }
+
+        // Load & Save
+        function loadState() { let s = localStorage.getItem("questManagerState"); if (s) { state = JSON.parse(s); updateUI(); } }
+        function saveState() { localStorage.setItem("questManagerState", JSON.stringify(state)); }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById("playerName").textContent = state.playerName;
+            document.getElementById("level").textContent = state.level;
+            document.getElementById("xp").textContent = state.xp;
+            document.getElementById("xpBar").style.width = Math.min(state.xp, 100) + "%";
+            document.getElementById("coins").textContent = state.coins;
+            document.getElementById("strength").textContent = state.stats.strength;
+            document.getElementById("intelligence").textContent = state.stats.intelligence;
+            document.getElementById("charisma").textContent = state.stats.charisma;
+            document.getElementById("creativity").textContent = state.stats.creativity;
+            updateTaskList();
+        }
+
+        // Task list
+        function updateTaskList() {
+            const list = document.getElementById("taskList"); list.innerHTML = "";
+            state.tasks.forEach((t, i) => {
+                const div = document.createElement("div"); div.className = "task-item";
+                div.innerHTML = `<div class="task-info"><div class="task-title">${t.title}</div><div class="task-description">${t.description || ""}</div></div>
+    <div class="task-buttons"><span class="task-reward">${t.rewardType}+10</span>${!t.completed ? `<button class="btn-complete" onclick="completeTask(${i})"><i class="fas fa-check"></i></button>` : ""}
+    <button class="btn-delete" onclick="deleteTask(${i})"><i class="fas fa-trash"></i></button></div>`;
+                list.appendChild(div);
+            });
+        }
+
+        // Task actions
+        function addNewTask(e) { e.preventDefault(); state.tasks.push({ title: document.getElementById("taskTitle").value, description: document.getElementById("taskDescription").value, rewardType: document.getElementById("taskRewardType").value, completed: false }); saveState(); updateUI(); closeModal('newTaskModal'); }
+        function completeTask(i) { let t = state.tasks[i]; t.completed = true; state.stats[t.rewardType] += 10; state.xp += 10; state.coins += 5; if (state.xp >= 100) { state.level++; state.xp -= 100; } saveState(); updateUI(); }
+        function deleteTask(i) { state.tasks.splice(i, 1); saveState(); updateUI(); }
+        function editName() { let n = prompt("Enter your name:", state.playerName); if (n && n.trim()) { state.playerName = n.trim(); saveState(); updateUI(); } }
+
+        // Initialize
+        document.addEventListener("DOMContentLoaded", function () {
+            loadState();
+            if (state.tasks.length === 0) {
+                state.tasks = [{ title: "Complete your first quest", description: "Add a new quest to earn rewards!", rewardType: "strength", completed: false }];
+                saveState();
+            }
+            updateUI();
+        });
+
+        // Close modal on outside click
+        window.onclick = function (e) { if (e.target.classList.contains("modal")) { closeModal(e.target.id); } };
+    </script>
+</body>
+
+</html>
